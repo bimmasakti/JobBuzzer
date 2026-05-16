@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARY JOBS — Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0f;--surface:#12121a;--card:#1a1a26;--border:#2a2a3d;
+  --accent:#00e5a0;--accent2:#7c5cfc;--accent3:#ff6b6b;
+  --text:#e8e8f0;--muted:#6b6b8a;--gold:#ffd166;--admin-accent:#ff9f43;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── AUTH ── */
+.auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;position:relative;}
+.auth-screen::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(124,92,252,.18) 0%,transparent 70%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,229,160,.1) 0%,transparent 60%);pointer-events:none;}
+.auth-logo{font-family:'Space Mono',monospace;font-size:13px;letter-spacing:4px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+.auth-title{font-size:40px;font-weight:800;letter-spacing:-1px;margin-bottom:6px;background:linear-gradient(135deg,#fff 40%,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.auth-sub{color:var(--muted);font-size:14px;margin-bottom:36px;font-family:'Space Mono',monospace;}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:420px;position:relative;box-shadow:0 24px 80px rgba(0,0,0,.5);}
+.auth-box::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:60%;height:1px;background:linear-gradient(90deg,transparent,var(--accent2),transparent);}
+.auth-box h2{font-size:22px;font-weight:700;margin-bottom:24px;}
+.field-group{margin-bottom:16px;}
+.field-group label{display:block;font-size:12px;font-family:'Space Mono',monospace;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.field-group input,.field-group select,.field-group textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 16px;color:var(--text);font-family:'Syne',sans-serif;font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.field-group input:focus,.field-group select:focus,.field-group textarea:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(124,92,252,.15);}
+.field-group textarea{resize:vertical;min-height:90px;font-size:14px;}
+.field-group select option{background:var(--card);}
+.btn-primary{width:100%;padding:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:12px;color:#fff;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;margin-top:8px;letter-spacing:.5px;transition:opacity .2s,transform .1s;}
+.btn-primary:hover{opacity:.9;}
+.btn-primary:active{transform:scale(.98);}
+.btn-admin{background:linear-gradient(135deg,#e67e22,var(--admin-accent));}
+.auth-switch{text-align:center;margin-top:20px;font-size:14px;color:var(--muted);}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:600;}
+.auth-switch span:hover{text-decoration:underline;}
+.alert{padding:12px 16px;border-radius:10px;font-size:13px;font-family:'Space Mono',monospace;margin-bottom:16px;}
+.alert-error{background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.4);color:#ff9999;}
+.alert-success{background:rgba(0,229,160,.12);border:1px solid rgba(0,229,160,.35);color:var(--accent);}
+
+/* ── APP SHELL ── */
+.app{display:none;min-height:100vh;padding-bottom:80px;}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(10,10,15,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-brand{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent);letter-spacing:2px;}
+.topbar-admin-brand{color:var(--admin-accent);}
+.topbar-user{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.avatar{width:32px;height:32px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;}
+.avatar-admin{background:linear-gradient(135deg,#e67e22,var(--admin-accent));}
+
+/* ── BOTTOM NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 0 14px;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:6px 10px;border-radius:12px;color:var(--muted);font-size:10px;font-family:'Space Mono',monospace;letter-spacing:.5px;text-align:center;transition:color .2s;}
+.nav-item svg{width:22px;height:22px;stroke:currentColor;}
+.nav-item.active{color:var(--accent);}
+
+/* ── PAGES ── */
+.page{display:none;padding:20px;animation:fadeIn .2s ease;}
+.page.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.page-header{margin-bottom:24px;}
+.page-header h1{font-size:26px;font-weight:800;letter-spacing:-.5px;}
+.page-header p{color:var(--muted);font-size:13px;margin-top:4px;font-family:'Space Mono',monospace;}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;}
+.badge-open{background:rgba(0,229,160,.15);color:var(--accent);border:1px solid rgba(0,229,160,.35);}
+.badge-stop{background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.35);}
+.badge-pending{background:rgba(255,209,102,.15);color:var(--gold);border:1px solid rgba(255,209,102,.35);}
+.badge-admin{background:rgba(255,159,67,.15);color:var(--admin-accent);border:1px solid rgba(255,159,67,.35);}
+.badge-banned{background:rgba(255,60,60,.15);color:#ff6b6b;border:1px solid rgba(255,60,60,.35);}
+
+/* ── JOB CARDS ── */
+.job-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;cursor:pointer;transition:border-color .2s,transform .15s;position:relative;overflow:hidden;}
+.job-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent2),var(--accent));}
+.job-card.stopped{opacity:.55;cursor:not-allowed;}
+.job-card.stopped::after{background:var(--muted);}
+.job-card:not(.stopped):hover{border-color:var(--accent2);transform:translateY(-2px);}
+.job-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;}
+.job-icon{width:44px;height:44px;background:linear-gradient(135deg,#ea4335,#fbbc05);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.job-card h3{font-size:17px;font-weight:700;margin-bottom:4px;}
+.job-meta{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:14px;}
+.job-fee{display:flex;align-items:center;justify-content:space-between;}
+.fee-amount{font-size:22px;font-weight:800;color:var(--gold);font-family:'Space Mono',monospace;}
+.fee-label{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;}
+.btn-take{background:linear-gradient(135deg,var(--accent2),var(--accent));border:none;border-radius:10px;padding:10px 20px;color:#fff;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:opacity .2s;}
+.btn-take:hover{opacity:.85;}
+.btn-take:disabled{opacity:.4;cursor:not-allowed;}
+.job-link-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-family:'Space Mono',monospace;color:var(--accent2);margin-top:8px;background:rgba(124,92,252,.1);border:1px solid rgba(124,92,252,.25);border-radius:6px;padding:3px 8px;}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;padding:16px;overflow-y:auto;backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;padding-top:40px;}
+.modal-overlay.open{display:flex;}
+.modal-box{background:var(--card);border:1px solid var(--border);border-radius:24px;width:100%;max-width:500px;padding:28px 24px;position:relative;animation:slideUp .25s ease;}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;background:var(--surface);border:1px solid var(--border);border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;transition:background .2s;}
+.modal-close:hover{background:var(--border);}
+.modal-title{font-size:22px;font-weight:800;margin-bottom:4px;}
+.modal-fee{font-family:'Space Mono',monospace;color:var(--gold);font-size:18px;font-weight:700;margin-bottom:20px;}
+.rules-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;}
+.rules-box h4{font-size:13px;font-family:'Space Mono',monospace;letter-spacing:2px;color:var(--accent2);margin-bottom:12px;text-transform:uppercase;}
+.rules-box ul{list-style:none;display:flex;flex-direction:column;gap:8px;}
+.rules-box ul li{font-size:14px;color:var(--text);display:flex;align-items:flex-start;gap:10px;line-height:1.5;}
+.rules-box ul li::before{content:'→';color:var(--accent);font-family:'Space Mono',monospace;flex-shrink:0;margin-top:1px;}
+.target-link-box{background:rgba(124,92,252,.08);border:1px solid rgba(124,92,252,.3);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.target-link-box span{font-size:13px;color:var(--accent2);font-family:'Space Mono',monospace;word-break:break-all;}
+.target-link-box a{background:var(--accent2);color:#fff;padding:6px 14px;border-radius:8px;font-size:12px;font-family:'Syne',sans-serif;font-weight:700;text-decoration:none;white-space:nowrap;transition:opacity .2s;}
+.target-link-box a:hover{opacity:.85;}
+.submit-section label{display:block;font-size:12px;font-family:'Space Mono',monospace;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:8px;}
+.submit-section input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px 16px;color:var(--text);font-family:'Space Mono',monospace;font-size:14px;outline:none;transition:border-color .2s;margin-bottom:14px;}
+.submit-section input:focus{border-color:var(--accent);}
+.screenshot-upload-area{border:2px dashed var(--border);border-radius:12px;padding:20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:border-color .2s,background .2s;background:var(--surface);}
+.screenshot-upload-area:hover{border-color:var(--accent2);background:rgba(124,92,252,.05);}
+.screenshot-upload-area.has-file{border-color:var(--accent);border-style:solid;background:rgba(0,229,160,.05);}
+.screenshot-upload-area .up-icon{font-size:28px;margin-bottom:8px;}
+.screenshot-upload-area p{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;}
+.screenshot-upload-area p.file-name{color:var(--accent);font-weight:700;}
+.screenshot-preview{width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin-bottom:14px;border:1px solid var(--border);}
+
+/* ── HISTORY ── */
+.history-empty{text-align:center;padding:60px 20px;color:var(--muted);font-family:'Space Mono',monospace;font-size:13px;}
+.history-empty .empty-icon{font-size:48px;margin-bottom:16px;opacity:.5;}
+.history-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+.history-item-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.history-item-top h4{font-size:15px;font-weight:600;}
+.history-item small{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;}
+.history-feedback{margin-top:10px;padding:10px 14px;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);border-radius:8px;font-size:13px;color:#ffaaaa;font-family:'Space Mono',monospace;line-height:1.5;}
+.history-status{font-size:12px;font-family:'Space Mono',monospace;font-weight:700;padding:4px 10px;border-radius:20px;}
+.status-pending{background:rgba(255,209,102,.15);color:var(--gold);border:1px solid rgba(255,209,102,.35);}
+.status-done{background:rgba(0,229,160,.12);color:var(--accent);border:1px solid rgba(0,229,160,.3);}
+.status-rejected{background:rgba(255,107,107,.12);color:#ff9999;border:1px solid rgba(255,107,107,.3);}
+
+/* ── SALDO ── */
+.saldo-card{background:linear-gradient(135deg,var(--accent2) 0%,#3a1fa8 50%,var(--accent) 100%);border-radius:20px;padding:28px 24px;margin-bottom:24px;position:relative;overflow:hidden;}
+.saldo-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.08);border-radius:50%;}
+.saldo-label{font-size:12px;font-family:'Space Mono',monospace;letter-spacing:2px;text-transform:uppercase;opacity:.75;margin-bottom:10px;}
+.saldo-amount{font-size:38px;font-weight:800;font-family:'Space Mono',monospace;letter-spacing:-1px;margin-bottom:16px;}
+.saldo-user{font-size:13px;opacity:.7;font-family:'Space Mono',monospace;}
+.section-title{font-size:14px;font-family:'Space Mono',monospace;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:14px;}
+.withdraw-form{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:20px;}
+.method-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px;}
+.method-btn{background:var(--surface);border:2px solid var(--border);border-radius:12px;padding:12px 8px;cursor:pointer;text-align:center;transition:all .2s;font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:var(--muted);}
+.method-btn .method-icon{font-size:22px;display:block;margin-bottom:4px;}
+.method-btn.selected{border-color:var(--accent);color:var(--accent);background:rgba(0,229,160,.08);}
+.wi-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Space Mono',monospace;font-size:14px;outline:none;}
+
+/* ── CS ── */
+.cs-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:border-color .2s;text-decoration:none;}
+.cs-card:hover{border-color:var(--accent2);}
+.cs-icon{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.cs-wa{background:rgba(37,211,102,.15);}
+.cs-email{background:rgba(124,92,252,.15);}
+.cs-info h3{font-size:16px;font-weight:700;margin-bottom:4px;}
+.cs-info p{font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;}
+.cs-info small{font-size:11px;color:var(--accent);font-family:'Space Mono',monospace;}
+
+/* ── ACCOUNT ── */
+.account-avatar{width:80px;height:80px;background:linear-gradient(135deg,var(--accent2),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#fff;margin:0 auto 16px;}
+.account-avatar.admin-av{background:linear-gradient(135deg,#e67e22,var(--admin-accent));}
+.account-name{text-align:center;font-size:22px;font-weight:800;margin-bottom:4px;}
+.account-badge{text-align:center;margin-bottom:28px;}
+.info-list{background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:16px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--border);}
+.info-row:last-child{border-bottom:none;}
+.info-row-label{font-size:13px;font-family:'Space Mono',monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.info-row-value{font-size:14px;font-weight:600;}
+.btn-logout{width:100%;padding:14px;background:rgba(255,107,107,.15);border:1px solid rgba(255,107,107,.4);border-radius:12px;color:#ff9999;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;transition:background .2s;margin-top:8px;}
+.btn-logout:hover{background:rgba(255,107,107,.25);}
+
+/* ── ADMIN ── */
+.admin-topbar-badge{background:rgba(255,159,67,.15);border:1px solid rgba(255,159,67,.4);color:var(--admin-accent);font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1px;padding:3px 8px;border-radius:6px;}
+.admin-job-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.admin-job-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#e67e22,var(--admin-accent));}
+.admin-job-card.stopped-job{opacity:.7;}
+.admin-job-card.stopped-job::after{background:var(--muted);}
+.admin-job-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.admin-job-title{font-size:18px;font-weight:800;margin-bottom:4px;}
+.admin-job-fee{font-family:'Space Mono',monospace;font-size:15px;color:var(--gold);}
+.admin-job-rules{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:14px;white-space:pre-wrap;}
+.admin-btn-row{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-sm{padding:8px 14px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:opacity .2s;}
+.btn-edit{background:rgba(124,92,252,.2);color:var(--accent2);border:1px solid rgba(124,92,252,.4);}
+.btn-stop{background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.35);}
+.btn-start{background:rgba(0,229,160,.12);color:var(--accent);border:1px solid rgba(0,229,160,.3);}
+.btn-del{background:rgba(255,60,60,.15);color:#ff6b6b;border:1px solid rgba(255,80,80,.35);}
+.btn-approve{background:rgba(0,229,160,.15);color:var(--accent);border:1px solid rgba(0,229,160,.35);padding:8px 14px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-reject{background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.35);padding:8px 14px;border-radius:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-ban{background:rgba(255,60,60,.15);color:#ff6b6b;border:1px solid rgba(255,60,60,.35);padding:7px 12px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-unban{background:rgba(0,229,160,.12);color:var(--accent);border:1px solid rgba(0,229,160,.3);padding:7px 12px;border-radius:8px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-sm:hover,.btn-approve:hover,.btn-reject:hover,.btn-ban:hover,.btn-unban:hover{opacity:.8;}
+.admin-task-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:12px;}
+.admin-task-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+.admin-task-header h4{font-size:15px;font-weight:700;}
+.admin-task-meta{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:12px;}
+.admin-task-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.admin-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.stat-card .stat-val{font-size:28px;font-weight:800;font-family:'Space Mono',monospace;color:var(--admin-accent);}
+.stat-card .stat-lbl{font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;letter-spacing:1px;margin-top:4px;}
+.add-job-box{background:var(--card);border:1px solid rgba(255,159,67,.3);border-radius:16px;padding:20px;margin-bottom:20px;}
+.add-job-box h3{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--admin-accent);}
+
+/* toggle row */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:12px;}
+.toggle-row span{font-size:14px;color:var(--text);}
+.toggle-switch{position:relative;width:44px;height:24px;cursor:pointer;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.toggle-slider{position:absolute;inset:0;background:var(--border);border-radius:12px;transition:.3s;}
+.toggle-slider::before{content:'';position:absolute;width:18px;height:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s;}
+.toggle-switch input:checked+.toggle-slider{background:var(--accent);}
+.toggle-switch input:checked+.toggle-slider::before{transform:translateX(20px);}
+
+/* member card */
+.member-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+.member-card.banned-card{border-color:rgba(255,60,60,.4);opacity:.75;}
+.member-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;gap:8px;flex-wrap:wrap;}
+.member-card-top h4{font-size:15px;font-weight:700;}
+.member-info{font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:12px;line-height:1.8;}
+.member-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* screenshot view */
+.task-screenshot{width:100%;max-height:200px;object-fit:contain;border-radius:10px;margin-top:10px;border:1px solid var(--border);cursor:zoom-in;}
+
+/* image zoom overlay */
+.img-zoom-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:500;align-items:center;justify-content:center;cursor:zoom-out;}
+.img-zoom-overlay.open{display:flex;}
+.img-zoom-overlay img{max-width:95vw;max-height:95vh;border-radius:12px;box-shadow:0 0 60px rgba(0,0,0,.8);}
+
+/* ── HELPERS ── */
+.hidden{display:none !important;}
+.divider{height:1px;background:var(--border);margin:20px 0;}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-size:14px;font-family:'Space Mono',monospace;z-index:999;transition:transform .35s cubic-bezier(.3,1.5,.5,1);white-space:nowrap;box-shadow:0 10px 40px rgba(0,0,0,.5);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{color:var(--accent);border-color:rgba(0,229,160,.4);}
+.toast.error{color:#ff9999;border-color:rgba(255,107,107,.4);}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted);font-family:'Space Mono',monospace;font-size:13px;}
+.empty-state div:first-child{font-size:44px;margin-bottom:12px;opacity:.5;}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- IMAGE ZOOM -->
+<div class="img-zoom-overlay" id="imgZoom" onclick="closeImgZoom()">
+  <img id="imgZoomSrc" src="" alt="Screenshot">
+</div>
+
+<!-- ═══════════ REGISTER ═══════════ -->
+<div class="auth-screen" id="registerScreen">
+  <div class="auth-logo">✦ ARY JOBS</div>
+  <div class="auth-title">Buat Akun</div>
+  <p class="auth-sub">member.aryjobs.com</p>
+  <div class="auth-box">
+    <h2>📋 Daftar Akun</h2>
+    <div id="regAlert" class="alert hidden"></div>
+    <div class="field-group"><label>Nama Lengkap</label><input type="text" id="regName" placeholder="Nama lengkap kamu..."></div>
+    <div class="field-group"><label>Username</label><input type="text" id="regUsername" placeholder="Username unik..."></div>
+    <div class="field-group"><label>Password</label><input type="password" id="regPassword" placeholder="Min. 6 karakter..."></div>
+    <div class="field-group"><label>Kode Pendaftaran</label><input type="text" id="regCode" placeholder="Kode member/admin..." style="letter-spacing:2px;"></div>
+    <button class="btn-primary" onclick="handleRegister()">🚀 Daftar Sekarang</button>
+    <div class="auth-switch">Sudah punya akun? <span onclick="showLogin()">Login di sini</span></div>
+  </div>
+</div>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div class="auth-screen hidden" id="loginScreen">
+  <div class="auth-logo">✦ ARY JOBS</div>
+  <div class="auth-title">Selamat Datang</div>
+  <p class="auth-sub">Masuk ke akun kamu</p>
+  <div class="auth-box">
+    <h2>🔑 Login</h2>
+    <div id="loginAlert" class="alert hidden"></div>
+    <div class="field-group"><label>Username</label><input type="text" id="loginUsername" placeholder="Username..."></div>
+    <div class="field-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Password..."></div>
+    <button class="btn-primary" onclick="handleLogin()">✅ Login</button>
+    <div class="auth-switch">Belum punya akun? <span onclick="showRegister()">Daftar di sini</span></div>
+  </div>
+</div>
+
+<!-- ═══════════ MEMBER APP ═══════════ -->
+<div class="app hidden" id="mainApp">
+  <div class="topbar">
+    <div class="topbar-brand">✦ ARY JOBS</div>
+    <div class="topbar-user"><span id="topbarName"></span><div class="avatar" id="topbarAvatar">M</div></div>
+  </div>
+
+  <div class="page active" id="pageJobs">
+    <div class="page-header"><h1>💼 Job Tersedia</h1><p>Pilih job & kirim hasil kerja kamu</p></div>
+    <div id="memberJobList"></div>
+  </div>
+
+  <div class="page" id="pageHistory">
+    <div class="page-header"><h1>📂 Riwayat Job</h1><p>Job yang pernah kamu ambil</p></div>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="page" id="pageSaldo">
+    <div class="page-header"><h1>💰 Saldo & Tarik Dana</h1><p>Kelola saldo kamu</p></div>
+    <div class="saldo-card">
+      <div class="saldo-label">Total Saldo</div>
+      <div class="saldo-amount" id="saldoDisplay">Rp 0</div>
+      <div class="saldo-user" id="saldoUser">@username</div>
+    </div>
+    <p class="section-title">Tarik Dana</p>
+    <div class="withdraw-form">
+      <p style="font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:14px;">Pilih metode penarikan:</p>
+      <div class="method-grid">
+        <div class="method-btn" onclick="selectMethod(this,'DANA')"><span class="method-icon">🔵</span>DANA</div>
+        <div class="method-btn" onclick="selectMethod(this,'GoPay')"><span class="method-icon">🟢</span>GoPay</div>
+        <div class="method-btn" onclick="selectMethod(this,'SeaBank')"><span class="method-icon">🌊</span>SeaBank</div>
+      </div>
+      <div class="field-group" style="margin-bottom:12px;"><label>Nomor / ID Akun Tujuan</label><input type="text" class="wi-input" id="withdrawAccount" placeholder="08xxxxxxxxxx"></div>
+      <div class="field-group" style="margin-bottom:16px;"><label>Jumlah Penarikan (Rp)</label><input type="number" class="wi-input" id="withdrawAmount" placeholder="Min. Rp 10.000"></div>
+      <button class="btn-primary" onclick="handleWithdraw()">⚡ Ajukan Penarikan</button>
+      <p style="font-size:11px;color:var(--muted);font-family:'Space Mono',monospace;margin-top:10px;text-align:center;">Proses 1×24 jam hari kerja.</p>
+    </div>
+    <p class="section-title">Riwayat Penarikan</p>
+    <div id="withdrawHistoryList"></div>
+  </div>
+
+  <div class="page" id="pageCS">
+    <div class="page-header"><h1>🎧 Customer Service</h1><p>Butuh bantuan? Hubungi kami!</p></div>
+    <a class="cs-card" href="https://wa.me/6285194134442" target="_blank">
+      <div class="cs-icon cs-wa">💬</div>
+      <div class="cs-info"><h3>WhatsApp Admin</h3><p>+62 851-9413-4442</p><small>↗ Buka WhatsApp</small></div>
+    </a>
+    <a class="cs-card" href="mailto:aarrriiii111111@gmail.com">
+      <div class="cs-icon cs-email">✉️</div>
+      <div class="cs-info"><h3>Email Admin</h3><p>aarrriiii111111@gmail.com</p><small>↗ Kirim Email</small></div>
+    </a>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-top:16px;">
+      <p style="font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;">⏰ Senin–Sabtu 08.00–21.00 WIB | Minggu 10.00–18.00 WIB</p>
+    </div>
+    <div style="background:var(--surface);border:1px solid rgba(255,107,107,.3);border-radius:12px;padding:14px 16px;margin-top:10px;">
+      <p style="font-size:13px;color:#ffaaaa;font-family:'Space Mono',monospace;">⚠️ Admin tidak pernah meminta password atau OTP kamu!</p>
+    </div>
+  </div>
+
+  <div class="page" id="pageAccount">
+    <div class="page-header"><h1>👤 Akun Saya</h1><p>Informasi & pengaturan akun</p></div>
+    <div class="account-avatar" id="accountAvatar">M</div>
+    <div class="account-name" id="accountName">Member</div>
+    <div class="account-badge"><span class="badge badge-open">MEMBER AKTIF</span></div>
+    <div class="info-list">
+      <div class="info-row"><span class="info-row-label">Nama</span><span class="info-row-value" id="infoName">—</span></div>
+      <div class="info-row"><span class="info-row-label">Username</span><span class="info-row-value" id="infoUsername">—</span></div>
+      <div class="info-row"><span class="info-row-label">Password</span><span class="info-row-value" id="infoPassword">••••••</span></div>
+      <div class="info-row"><span class="info-row-label">Status</span><span class="info-row-value" style="color:var(--accent);">✅ Aktif</span></div>
+      <div class="info-row"><span class="info-row-label">Bergabung</span><span class="info-row-value" id="infoJoined">—</span></div>
+    </div>
+    <button class="btn-logout" onclick="handleLogout()">🚪 Logout</button>
+  </div>
+
+  <nav class="bottom-nav" id="memberNav">
+    <div class="nav-item active" onclick="switchPage('pageJobs',this,'member')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>Job
+    </div>
+    <div class="nav-item" onclick="switchPage('pageHistory',this,'member')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Riwayat
+    </div>
+    <div class="nav-item" onclick="switchPage('pageSaldo',this,'member')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Saldo
+    </div>
+    <div class="nav-item" onclick="switchPage('pageCS',this,'member')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>CS
+    </div>
+    <div class="nav-item" onclick="switchPage('pageAccount',this,'member')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Akun
+    </div>
+  </nav>
+</div>
+
+<!-- ═══════════ ADMIN APP ═══════════ -->
+<div class="app hidden" id="adminApp">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="topbar-brand topbar-admin-brand">⚙ ARY JOBS</div>
+      <span class="admin-topbar-badge">ADMIN</span>
+    </div>
+    <div class="topbar-user"><span id="adminTopbarName"></span><div class="avatar avatar-admin" id="adminTopbarAvatar">A</div></div>
+  </div>
+
+  <!-- Admin: Manajemen Job -->
+  <div class="page active" id="adminPageJobs">
+    <div class="page-header"><h1>⚙️ Manajemen Job</h1><p>Tambah, edit, stop, hapus job</p></div>
+    <div class="admin-stats">
+      <div class="stat-card"><div class="stat-val" id="statTotalJobs">0</div><div class="stat-lbl">TOTAL JOB</div></div>
+      <div class="stat-card"><div class="stat-val" id="statActiveJobs">0</div><div class="stat-lbl">JOB AKTIF</div></div>
+    </div>
+    <div class="add-job-box">
+      <h3>➕ Tambah Job Baru</h3>
+      <div class="field-group"><label>Nama Job</label><input type="text" id="newJobName" placeholder="Contoh: Create Gmail Account"></div>
+      <div class="field-group"><label>Fee (Rp)</label><input type="number" id="newJobFee" placeholder="3500"></div>
+      <div class="field-group"><label>Peraturan / Deskripsi Job</label><textarea id="newJobRules" placeholder="Tulis peraturan job, satu per baris..."></textarea></div>
+      <div class="field-group"><label>Link Target (opsional)</label><input type="url" id="newJobLink" placeholder="https://... (diklik member untuk buka halaman job)"></div>
+      <div class="field-group"><label>Tipe Submission</label>
+        <select id="newJobType">
+          <option value="gmail">Gmail (@gmail.com)</option>
+          <option value="text">Teks Bebas</option>
+        </select>
+      </div>
+      <div class="toggle-row">
+        <span>📷 Wajib Kirim Screenshot</span>
+        <label class="toggle-switch"><input type="checkbox" id="newJobScreenshot"><span class="toggle-slider"></span></label>
+      </div>
+      <button class="btn-primary btn-admin" onclick="addJob()" style="margin-top:4px;">➕ Tambah Job</button>
+    </div>
+    <p class="section-title">Daftar Job</p>
+    <div id="adminJobList"></div>
+  </div>
+
+  <!-- Admin: Tugas Member -->
+  <div class="page" id="adminPageTasks">
+    <div class="page-header"><h1>📋 Tugas Member</h1><p>Setujui atau tolak pengiriman job</p></div>
+    <div id="adminTaskList"></div>
+  </div>
+
+  <!-- Admin: Penarikan -->
+  <div class="page" id="adminPageWithdraw">
+    <div class="page-header"><h1>💸 Penarikan Dana</h1><p>Kelola permintaan withdraw member</p></div>
+    <div id="adminWithdrawList"></div>
+  </div>
+
+  <!-- Admin: Kelola Member -->
+  <div class="page" id="adminPageMembers">
+    <div class="page-header"><h1>👥 Kelola Member</h1><p>Daftar semua akun terdaftar</p></div>
+    <div class="admin-stats" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-val" id="statTotalMembers">0</div><div class="stat-lbl">TOTAL AKUN</div></div>
+      <div class="stat-card"><div class="stat-val" id="statActiveMembersCount">0</div><div class="stat-lbl">AKUN AKTIF</div></div>
+    </div>
+    <div id="adminMemberList"></div>
+  </div>
+
+  <!-- Admin: Akun -->
+  <div class="page" id="adminPageAccount">
+    <div class="page-header"><h1>👤 Akun Admin</h1><p>Informasi akun administrator</p></div>
+    <div class="account-avatar admin-av" id="adminAccountAvatar">A</div>
+    <div class="account-name" id="adminAccountName">Admin</div>
+    <div class="account-badge"><span class="badge badge-admin">ADMINISTRATOR</span></div>
+    <div class="info-list">
+      <div class="info-row"><span class="info-row-label">Nama</span><span class="info-row-value" id="adminInfoName">—</span></div>
+      <div class="info-row"><span class="info-row-label">Username</span><span class="info-row-value" id="adminInfoUsername">—</span></div>
+      <div class="info-row"><span class="info-row-label">Password</span><span class="info-row-value" id="adminInfoPassword">••••••</span></div>
+      <div class="info-row"><span class="info-row-label">Role</span><span class="info-row-value" style="color:var(--admin-accent);">👑 Administrator</span></div>
+      <div class="info-row"><span class="info-row-label">Bergabung</span><span class="info-row-value" id="adminInfoJoined">—</span></div>
+    </div>
+    <button class="btn-logout" onclick="handleAdminLogout()">🚪 Logout</button>
+  </div>
+
+  <nav class="bottom-nav" id="adminNav">
+    <div class="nav-item active" onclick="switchPage('adminPageJobs',this,'admin')" style="color:var(--admin-accent);">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><line x1="12" y1="12" x2="12" y2="17"/><line x1="9" y1="14.5" x2="15" y2="14.5"/></svg>Job
+    </div>
+    <div class="nav-item" onclick="switchPage('adminPageTasks',this,'admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tugas
+    </div>
+    <div class="nav-item" onclick="switchPage('adminPageWithdraw',this,'admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><line x1="6" y1="15" x2="10" y2="15"/></svg>Withdraw
+    </div>
+    <div class="nav-item" onclick="switchPage('adminPageMembers',this,'admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Member
+    </div>
+    <div class="nav-item" onclick="switchPage('adminPageAccount',this,'admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Akun
+    </div>
+  </nav>
+</div>
+
+<!-- ═══════════ JOB MODAL (Member) ═══════════ -->
+<div class="modal-overlay" id="jobModal">
+  <div class="modal-box">
+    <div class="modal-close" onclick="closeJobModal()">✕</div>
+    <div style="font-size:32px;margin-bottom:10px;" id="modalIcon">📧</div>
+    <div class="modal-title" id="modalTitle">Job Title</div>
+    <div class="modal-fee" id="modalFee">Fee: Rp0</div>
+    <div id="modalTargetLink" class="hidden"></div>
+    <div class="rules-box">
+      <h4>📋 Peraturan Job</h4>
+      <ul id="modalRulesList"></ul>
+    </div>
+    <div class="submit-section">
+      <div id="submitAlert" class="alert hidden" style="margin-bottom:12px;"></div>
+      <div id="gmailSubmitArea">
+        <label>Kirimkan Nama Gmail (tanpa @gmail.com)</label>
+        <input type="text" id="gmailInput" placeholder="contoh: namakamu123" oninput="sanitizeGmailInput(this)">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-family:'Space Mono',monospace;font-size:13px;color:var(--muted);">
+          Preview: <span id="gmailPreview" style="color:var(--accent);">namakamu123@gmail.com</span>
+        </div>
+      </div>
+      <div id="textSubmitArea" class="hidden">
+        <label>Hasil Kerja</label>
+        <textarea id="textInput" placeholder="Tulis hasil kerja kamu di sini..." style="width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'Space Mono',monospace;font-size:13px;outline:none;resize:vertical;min-height:80px;margin-bottom:14px;"></textarea>
+      </div>
+      <!-- Screenshot upload area (shown if job requires it) -->
+      <div id="screenshotUploadArea" class="hidden">
+        <label>📷 Upload Screenshot Bukti</label>
+        <div class="screenshot-upload-area" id="ssDropArea" onclick="document.getElementById('ssFileInput').click()">
+          <div class="up-icon">📸</div>
+          <p id="ssDropText">Klik untuk upload screenshot</p>
+          <p style="font-size:11px;margin-top:4px;">PNG, JPG, WEBP — maks. 5MB</p>
+        </div>
+        <input type="file" id="ssFileInput" accept="image/*" class="hidden" onchange="handleScreenshotUpload(this)">
+        <img id="ssPreviewImg" class="screenshot-preview hidden" src="" alt="preview" onclick="openImgZoom(this.src)">
+      </div>
+      <button class="btn-primary" onclick="submitJob()">📤 Kirim Job</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ EDIT JOB MODAL (Admin) ═══════════ -->
+<div class="modal-overlay" id="editJobModal">
+  <div class="modal-box">
+    <div class="modal-close" onclick="closeEditModal()">✕</div>
+    <div class="modal-title" style="margin-bottom:20px;">✏️ Edit Job</div>
+    <input type="hidden" id="editJobId">
+    <div class="field-group"><label>Nama Job</label><input type="text" id="editJobName" placeholder="Nama job..."></div>
+    <div class="field-group"><label>Fee (Rp)</label><input type="number" id="editJobFee" placeholder="3500"></div>
+    <div class="field-group"><label>Peraturan / Deskripsi</label><textarea id="editJobRules" placeholder="Peraturan job..."></textarea></div>
+    <div class="field-group"><label>Link Target (opsional)</label><input type="url" id="editJobLink" placeholder="https://..."></div>
+    <div class="field-group"><label>Tipe Submission</label>
+      <select id="editJobType">
+        <option value="gmail">Gmail (@gmail.com)</option>
+        <option value="text">Teks Bebas</option>
+      </select>
+    </div>
+    <div class="toggle-row">
+      <span>📷 Wajib Kirim Screenshot</span>
+      <label class="toggle-switch"><input type="checkbox" id="editJobScreenshot"><span class="toggle-slider"></span></label>
+    </div>
+    <button class="btn-primary btn-admin" onclick="saveEditJob()" style="margin-top:4px;">💾 Simpan Perubahan</button>
+  </div>
+</div>
+
+<!-- ═══════════ FEEDBACK MODAL (Admin) ═══════════ -->
+<div class="modal-overlay" id="feedbackModal">
+  <div class="modal-box" style="max-width:400px;">
+    <div class="modal-close" onclick="closeFeedbackModal()">✕</div>
+    <div class="modal-title" style="margin-bottom:6px;">❌ Tolak Tugas</div>
+    <p style="font-size:13px;color:var(--muted);font-family:'Space Mono',monospace;margin-bottom:18px;">Berikan alasan penolakan untuk member.</p>
+    <input type="hidden" id="feedbackTaskId">
+    <div class="field-group"><label>Feedback / Alasan Penolakan</label><textarea id="feedbackText" placeholder="Contoh: Gmail tidak valid..." style="min-height:100px;"></textarea></div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#c0392b,var(--accent3));margin-top:0;" onclick="confirmReject()">❌ Tolak & Kirim Feedback</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════
+const MEMBER_CODE = 'MEMBERARYJOBS';
+const ADMIN_CODE  = 'ADMINARYJOBS100408';
+const LS = {
+  ACCOUNTS:'aryjobs_accounts',
+  JOBS:'aryjobs_jobs',
+  SUBS:'aryjobs_submissions',
+  WITHDRAWS:'aryjobs_withdraws'
+};
+
+// ═══════════════════════════════════════════════
+// PERSISTENCE — localStorage helpers
+// ═══════════════════════════════════════════════
+function lsGet(key, def) {
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }
+  catch(e) { return def; }
+}
+function lsSet(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {}
+}
+
+// ═══════════════════════════════════════════════
+// LOAD DATA FROM LOCALSTORAGE
+// ═══════════════════════════════════════════════
+let accounts     = lsGet(LS.ACCOUNTS, {});
+let jobsList     = lsGet(LS.JOBS, [
+  {
+    id:'job_1', name:'Create Gmail Account', fee:3500,
+    rules:'Buat akun Gmail baru yang fresh (belum pernah dipakai).\nGunakan nama asli atau nama yang diminta admin.\nAkun harus aktif & bisa diverifikasi via nomor HP.\nDilarang menggunakan akun Gmail lama / bekas.\nPastikan domain yang dikirimkan adalah @gmail.com.\nSatu member hanya boleh submit maks. 5 akun/hari.\nAkun yang terdeteksi palsu atau banned otomatis ditolak.\nFee dikirim ke saldo dalam 1×24 jam setelah verifikasi.',
+    type:'gmail', status:'open', link:'', requireScreenshot:false
+  }
+]);
+let allSubmissions = lsGet(LS.SUBS, []);
+let allWithdraws   = lsGet(LS.WITHDRAWS, []);
+
+function save() {
+  lsSet(LS.ACCOUNTS, accounts);
+  lsSet(LS.JOBS, jobsList);
+  lsSet(LS.SUBS, allSubmissions);
+  lsSet(LS.WITHDRAWS, allWithdraws);
+}
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let currentUser = null;
+let selectedWithdrawMethod = '';
+let currentModalJobId = null;
+let ssBase64 = null; // current screenshot base64
+
+function genId() { return 'id_' + Math.random().toString(36).slice(2) + '_' + Date.now(); }
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type}`;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+function showLogin() {
+  document.getElementById('registerScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+function showRegister() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('registerScreen').classList.remove('hidden');
+}
+function showAlert(id, msg, type) {
+  const el = document.getElementById(id);
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+function hideAlert(id) { document.getElementById(id).classList.add('hidden'); }
+
+function handleRegister() {
+  hideAlert('regAlert');
+  const name     = document.getElementById('regName').value.trim();
+  const username = document.getElementById('regUsername').value.trim().toLowerCase();
+  const password = document.getElementById('regPassword').value;
+  const code     = document.getElementById('regCode').value.trim().toUpperCase();
+
+  if (!name || !username || !password || !code)
+    return showAlert('regAlert','⚠️ Semua field wajib diisi!','error');
+  if (password.length < 6)
+    return showAlert('regAlert','⚠️ Password minimal 6 karakter.','error');
+  if (!/^[a-z0-9_]+$/.test(username))
+    return showAlert('regAlert','⚠️ Username hanya huruf kecil, angka, _','error');
+  if (accounts[username])
+    return showAlert('regAlert','❌ Username sudah digunakan. Pilih yang lain.','error');
+
+  let role = null;
+  if (code === MEMBER_CODE) role = 'member';
+  else if (code === ADMIN_CODE) role = 'admin';
+  else return showAlert('regAlert','❌ Kode pendaftaran salah! Hubungi admin.','error');
+
+  const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+  accounts[username] = { name, username, password, role, saldo:0, status:'active', joined:today };
+  save();
+
+  showAlert('regAlert', `✅ Pendaftaran ${role === 'admin' ? 'admin' : 'member'} berhasil! Silakan login.`, 'success');
+  setTimeout(() => {
+    document.getElementById('loginUsername').value = username;
+    showLogin();
+  }, 1500);
+}
+
+function handleLogin() {
+  hideAlert('loginAlert');
+  const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+  const password = document.getElementById('loginPassword').value;
+  if (!username || !password)
+    return showAlert('loginAlert','⚠️ Username dan password wajib diisi!','error');
+
+  // Reload accounts from storage (so admin can see members registered after admin logged in)
+  accounts = lsGet(LS.ACCOUNTS, {});
+  const acc = accounts[username];
+  if (!acc || acc.password !== password)
+    return showAlert('loginAlert','❌ Username atau password salah!','error');
+  if (acc.status === 'banned')
+    return showAlert('loginAlert','🚫 Akun kamu telah dinonaktifkan. Hubungi admin.','error');
+
+  currentUser = acc;
+  if (acc.role === 'admin') loadAdminApp();
+  else loadMemberApp();
+}
+
+// ═══════════════════════════════════════════════
+// SYNC: reload shared data before rendering
+// ═══════════════════════════════════════════════
+function syncData() {
+  // Always get fresh data from localStorage (simulates server sync)
+  accounts      = lsGet(LS.ACCOUNTS, {});
+  jobsList      = lsGet(LS.JOBS, []);
+  allSubmissions= lsGet(LS.SUBS, []);
+  allWithdraws  = lsGet(LS.WITHDRAWS, []);
+  // Refresh currentUser object from storage
+  if (currentUser) currentUser = accounts[currentUser.username] || currentUser;
+}
+
+// ═══════════════════════════════════════════════
+// MEMBER APP
+// ═══════════════════════════════════════════════
+function loadMemberApp() {
+  syncData();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('adminApp').style.display = 'none';
+  const app = document.getElementById('mainApp');
+  app.classList.remove('hidden');
+  app.style.display = 'block';
+
+  const init = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('topbarName').textContent = currentUser.name;
+  document.getElementById('topbarAvatar').textContent = init;
+  document.getElementById('accountAvatar').textContent = init;
+  document.getElementById('accountName').textContent = currentUser.name;
+  document.getElementById('infoName').textContent = currentUser.name;
+  document.getElementById('infoUsername').textContent = '@' + currentUser.username;
+  document.getElementById('infoPassword').textContent = '•'.repeat(currentUser.password.length);
+  document.getElementById('infoJoined').textContent = currentUser.joined;
+
+  document.querySelectorAll('#memberNav .nav-item').forEach((n,i)=>{n.classList.remove('active');if(i===0)n.classList.add('active');});
+  document.querySelectorAll('#mainApp .page').forEach((p,i)=>{p.classList.remove('active');if(i===0)p.classList.add('active');});
+
+  renderMemberJobs();
+  updateSaldoDisplay();
+}
+
+function handleLogout() {
+  if (!confirm('Yakin ingin logout?')) return;
+  currentUser = null;
+  document.getElementById('mainApp').style.display = 'none';
+  document.getElementById('mainApp').classList.add('hidden');
+  document.getElementById('loginUsername').value = '';
+  document.getElementById('loginPassword').value = '';
+  showLogin();
+  showToast('👋 Berhasil logout','success');
+}
+
+// NAV
+function switchPage(pageId, navEl, scope) {
+  const appId = scope === 'admin' ? 'adminApp' : 'mainApp';
+  const navId = scope === 'admin' ? 'adminNav' : 'memberNav';
+  document.querySelectorAll(`#${appId} .page`).forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll(`#${navId} .nav-item`).forEach(n=>{n.classList.remove('active');n.style.color='';});
+  document.getElementById(pageId).classList.add('active');
+  navEl.classList.add('active');
+  if (scope === 'admin') navEl.style.color = 'var(--admin-accent)';
+
+  syncData(); // always sync before rendering
+  if (pageId==='pageSaldo') { updateSaldoDisplay(); renderWithdrawHistory(); }
+  if (pageId==='pageHistory') renderMemberHistory();
+  if (pageId==='pageJobs') renderMemberJobs();
+  if (pageId==='adminPageTasks') renderAdminTasks();
+  if (pageId==='adminPageWithdraw') renderAdminWithdraw();
+  if (pageId==='adminPageJobs') renderAdminJobs();
+  if (pageId==='adminPageMembers') renderAdminMembers();
+}
+
+// ── MEMBER: Job List ──
+function renderMemberJobs() {
+  syncData();
+  const container = document.getElementById('memberJobList');
+  if (!jobsList.length) {
+    container.innerHTML = `<div class="empty-state"><div>📭</div><div>Belum ada job tersedia saat ini.</div></div>`;
+    return;
+  }
+  container.innerHTML = jobsList.map(job => {
+    const stopped = job.status === 'stopped';
+    const linkTag = job.link ? `<div class="job-link-tag">🔗 Ada link target</div>` : '';
+    const ssTag = job.requireScreenshot ? `<span style="font-size:11px;color:var(--gold);font-family:'Space Mono',monospace;margin-left:8px;">📷 Screenshot</span>` : '';
+    return `
+    <div class="job-card ${stopped?'stopped':''}" onclick="${stopped?'':` openJobModal('${job.id}')`}">
+      <div class="job-card-top">
+        <div class="job-icon">${job.type==='gmail'?'📧':'📝'}</div>
+        <span class="badge ${stopped?'badge-stop':'badge-open'}">${stopped?'DITUTUP':'OPEN'}</span>
+      </div>
+      <h3>${escHtml(job.name)}</h3>
+      <div class="job-meta">📁 Kategori: Digital Services &nbsp;·&nbsp; ⏱ ~5 menit${ssTag}</div>
+      ${linkTag}
+      <div class="job-fee" style="margin-top:12px;">
+        <div><div class="fee-label">Fee per tugas</div><div class="fee-amount">Rp${job.fee.toLocaleString('id-ID')}</div></div>
+        <button class="btn-take" ${stopped?'disabled':` onclick="openJobModal('${job.id}');event.stopPropagation()"`}>
+          ${stopped?'Tutup':'Ambil Job →'}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── MEMBER: History ──
+function renderMemberHistory() {
+  syncData();
+  const list = document.getElementById('historyList');
+  const mine = allSubmissions.filter(s=>s.memberId===currentUser.username);
+  if (!mine.length) {
+    list.innerHTML=`<div class="history-empty"><div class="empty-icon">📭</div><div>Belum ada riwayat job.<br>Yuk ambil job pertamamu!</div></div>`;
+    return;
+  }
+  list.innerHTML = mine.map(s => {
+    let sc = s.status==='approved'?'status-done':s.status==='rejected'?'status-rejected':'status-pending';
+    let sl = s.status==='approved'?'✅ DISETUJUI':s.status==='rejected'?'❌ DITOLAK':'⏳ PENDING';
+    let fb = (s.status==='rejected'&&s.feedback)?`<div class="history-feedback">💬 Feedback Admin: ${escHtml(s.feedback)}</div>`:'';
+    let ssThumb = s.screenshotData ? `<img src="${s.screenshotData}" style="width:100%;max-height:120px;object-fit:contain;border-radius:8px;margin-top:8px;border:1px solid var(--border);cursor:zoom-in;" onclick="openImgZoom('${s.screenshotData.replace(/'/g,"\\'")}')">` : '';
+    return `
+    <div class="history-item">
+      <div class="history-item-top"><h4>${escHtml(s.jobName)}</h4><span class="history-status ${sc}">${sl}</span></div>
+      <small>${escHtml(s.submission)} &nbsp;·&nbsp; ${s.date}</small>
+      <small style="display:block;color:var(--gold);margin-top:4px;font-family:'Space Mono',monospace;">Fee: Rp${s.fee.toLocaleString('id-ID')}</small>
+      ${ssThumb}${fb}
+    </div>`;
+  }).join('');
+}
+
+// ── MEMBER: Saldo ──
+function updateSaldoDisplay() {
+  syncData();
+  document.getElementById('saldoDisplay').textContent = `Rp ${currentUser.saldo.toLocaleString('id-ID')}`;
+  document.getElementById('saldoUser').textContent = '@' + currentUser.username;
+}
+
+function renderWithdrawHistory() {
+  syncData();
+  const container = document.getElementById('withdrawHistoryList');
+  const mine = allWithdraws.filter(w=>w.memberId===currentUser.username);
+  if (!mine.length) {
+    container.innerHTML=`<div style="text-align:center;padding:20px 0;color:var(--muted);font-family:'Space Mono',monospace;font-size:13px;">Belum ada riwayat penarikan.</div>`;
+    return;
+  }
+  container.innerHTML = mine.map(w => {
+    let sc = w.status==='approved'?'status-done':w.status==='rejected'?'status-rejected':'status-pending';
+    let sl = w.status==='approved'?'✅ CAIR':w.status==='rejected'?'❌ DITOLAK':'⏳ PROSES';
+    return `
+    <div class="history-item">
+      <div class="history-item-top"><h4>Rp ${w.amount.toLocaleString('id-ID')} via ${w.method}</h4><span class="history-status ${sc}">${sl}</span></div>
+      <small>${w.account} &nbsp;·&nbsp; ${w.date}</small>
+    </div>`;
+  }).join('');
+}
+
+function selectMethod(el, method) {
+  selectedWithdrawMethod = method;
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function handleWithdraw() {
+  syncData();
+  if (!selectedWithdrawMethod) return showToast('⚠️ Pilih metode penarikan dulu!','error');
+  const account = document.getElementById('withdrawAccount').value.trim();
+  const amount  = parseInt(document.getElementById('withdrawAmount').value);
+  if (!account) return showToast('⚠️ Nomor/ID akun tujuan wajib diisi!','error');
+  if (!amount || amount < 10000) return showToast('⚠️ Minimum penarikan Rp 10.000!','error');
+  if (amount > currentUser.saldo) return showToast('❌ Saldo tidak mencukupi!','error');
+
+  currentUser.saldo -= amount;
+  accounts[currentUser.username].saldo = currentUser.saldo;
+
+  const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  allWithdraws.unshift({id:genId(),memberId:currentUser.username,memberName:currentUser.name,method:selectedWithdrawMethod,account,amount,date:today,status:'pending'});
+  save();
+
+  updateSaldoDisplay();
+  renderWithdrawHistory();
+  document.getElementById('withdrawAccount').value='';
+  document.getElementById('withdrawAmount').value='';
+  selectedWithdrawMethod='';
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('selected'));
+  showToast(`✅ Pengajuan Rp ${amount.toLocaleString('id-ID')} berhasil!`,'success');
+}
+
+// ── JOB MODAL ──
+function openJobModal(jobId) {
+  syncData();
+  const job = jobsList.find(j=>j.id===jobId);
+  if (!job || job.status==='stopped') return;
+  currentModalJobId = jobId;
+  ssBase64 = null;
+
+  document.getElementById('modalIcon').textContent = job.type==='gmail'?'📧':'📝';
+  document.getElementById('modalTitle').textContent = job.name;
+  document.getElementById('modalFee').textContent = `Fee: Rp${job.fee.toLocaleString('id-ID')}`;
+
+  // Link target
+  const linkBox = document.getElementById('modalTargetLink');
+  if (job.link) {
+    linkBox.innerHTML = `
+      <div class="target-link-box">
+        <span>🔗 ${escHtml(job.link)}</span>
+        <a href="${escHtml(job.link)}" target="_blank" rel="noopener noreferrer">Buka ↗</a>
+      </div>`;
+    linkBox.classList.remove('hidden');
+  } else {
+    linkBox.classList.add('hidden');
+    linkBox.innerHTML = '';
+  }
+
+  const rules = job.rules.split('\n').filter(r=>r.trim());
+  document.getElementById('modalRulesList').innerHTML = rules.map(r=>`<li>${escHtml(r)}</li>`).join('');
+
+  if (job.type==='gmail') {
+    document.getElementById('gmailSubmitArea').classList.remove('hidden');
+    document.getElementById('textSubmitArea').classList.add('hidden');
+    document.getElementById('gmailInput').value='';
+    document.getElementById('gmailPreview').textContent='namakamu123@gmail.com';
+  } else {
+    document.getElementById('gmailSubmitArea').classList.add('hidden');
+    document.getElementById('textSubmitArea').classList.remove('hidden');
+    document.getElementById('textInput').value='';
+  }
+
+  // Screenshot
+  const ssArea = document.getElementById('screenshotUploadArea');
+  const ssPreview = document.getElementById('ssPreviewImg');
+  if (job.requireScreenshot) {
+    ssArea.classList.remove('hidden');
+    ssPreview.classList.add('hidden');
+    ssPreview.src = '';
+    document.getElementById('ssDropText').textContent = 'Klik untuk upload screenshot';
+    document.getElementById('ssDropArea').classList.remove('has-file');
+    document.getElementById('ssFileInput').value = '';
+  } else {
+    ssArea.classList.add('hidden');
+  }
+
+  document.getElementById('submitAlert').classList.add('hidden');
+  document.getElementById('jobModal').classList.add('open');
+}
+function closeJobModal() { document.getElementById('jobModal').classList.remove('open'); }
+
+function sanitizeGmailInput(el) {
+  let val = el.value.replace(/\s/g,'').toLowerCase();
+  el.value = val;
+  document.getElementById('gmailPreview').textContent = val ? val+'@gmail.com' : 'namakamu123@gmail.com';
+}
+
+function handleScreenshotUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Ukuran file maks. 5MB!','error'); return; }
+  const reader = new FileReader();
+  reader.onload = e => {
+    ssBase64 = e.target.result;
+    const preview = document.getElementById('ssPreviewImg');
+    preview.src = ssBase64;
+    preview.classList.remove('hidden');
+    document.getElementById('ssDropText').textContent = '✅ ' + file.name;
+    document.getElementById('ssDropArea').classList.add('has-file');
+  };
+  reader.readAsDataURL(file);
+}
+
+function submitJob() {
+  syncData();
+  const job = jobsList.find(j=>j.id===currentModalJobId);
+  if (!job) return;
+  const alertEl = document.getElementById('submitAlert');
+
+  let submission = '';
+  if (job.type==='gmail') {
+    const raw = document.getElementById('gmailInput').value.trim().toLowerCase();
+    if (!raw) { alertEl.className='alert alert-error';alertEl.textContent='⚠️ Nama Gmail wajib diisi!';alertEl.classList.remove('hidden');return; }
+    if (!/^[a-z0-9._%+\-]+$/.test(raw)) { alertEl.className='alert alert-error';alertEl.textContent='❌ Format Gmail tidak valid!';alertEl.classList.remove('hidden');return; }
+    submission = raw+'@gmail.com';
+  } else {
+    const txt = document.getElementById('textInput').value.trim();
+    if (!txt) { alertEl.className='alert alert-error';alertEl.textContent='⚠️ Hasil kerja wajib diisi!';alertEl.classList.remove('hidden');return; }
+    submission = txt;
+  }
+
+  if (job.requireScreenshot && !ssBase64) {
+    alertEl.className='alert alert-error';
+    alertEl.textContent='📷 Screenshot bukti wajib diupload untuk job ini!';
+    alertEl.classList.remove('hidden');
+    return;
+  }
+
+  const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  allSubmissions.unshift({
+    id:genId(), memberId:currentUser.username, memberName:currentUser.name,
+    jobId:job.id, jobName:job.name, submission, date:today, fee:job.fee,
+    status:'pending', feedback:'',
+    screenshotData: job.requireScreenshot ? ssBase64 : null
+  });
+  save();
+
+  alertEl.className='alert alert-success';
+  alertEl.textContent=`✅ Job berhasil dikirim: ${submission}`;
+  alertEl.classList.remove('hidden');
+  setTimeout(()=>{ closeJobModal(); showToast('📤 Job terkirim! Menunggu verifikasi admin.','success'); },1800);
+}
+
+// ═══════════════════════════════════════════════
+// ADMIN APP
+// ═══════════════════════════════════════════════
+function loadAdminApp() {
+  syncData();
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainApp').style.display = 'none';
+  const app = document.getElementById('adminApp');
+  app.classList.remove('hidden');
+  app.style.display = 'block';
+
+  const init = currentUser.name.charAt(0).toUpperCase();
+  document.getElementById('adminTopbarName').textContent = currentUser.name;
+  document.getElementById('adminTopbarAvatar').textContent = init;
+  document.getElementById('adminAccountAvatar').textContent = init;
+  document.getElementById('adminAccountName').textContent = currentUser.name;
+  document.getElementById('adminInfoName').textContent = currentUser.name;
+  document.getElementById('adminInfoUsername').textContent = '@' + currentUser.username;
+  document.getElementById('adminInfoPassword').textContent = '•'.repeat(currentUser.password.length);
+  document.getElementById('adminInfoJoined').textContent = currentUser.joined;
+
+  document.querySelectorAll('#adminNav .nav-item').forEach((n,i)=>{n.classList.remove('active');n.style.color='';if(i===0){n.classList.add('active');n.style.color='var(--admin-accent)';}});
+  document.querySelectorAll('#adminApp .page').forEach((p,i)=>{p.classList.remove('active');if(i===0)p.classList.add('active');});
+
+  renderAdminJobs();
+}
+
+function handleAdminLogout() {
+  if (!confirm('Yakin ingin logout?')) return;
+  currentUser = null;
+  document.getElementById('adminApp').style.display = 'none';
+  document.getElementById('adminApp').classList.add('hidden');
+  document.getElementById('loginUsername').value='';
+  document.getElementById('loginPassword').value='';
+  showLogin();
+  showToast('👋 Berhasil logout','success');
+}
+
+// ── ADMIN: Job Management ──
+function renderAdminJobs() {
+  syncData();
+  document.getElementById('statTotalJobs').textContent = jobsList.length;
+  document.getElementById('statActiveJobs').textContent = jobsList.filter(j=>j.status==='open').length;
+
+  const container = document.getElementById('adminJobList');
+  if (!jobsList.length) {
+    container.innerHTML=`<div class="empty-state"><div>📭</div><div>Belum ada job. Tambahkan job baru di atas.</div></div>`;
+    return;
+  }
+  container.innerHTML = jobsList.map(job => {
+    const stopped = job.status==='stopped';
+    const rules = job.rules.split('\n').filter(r=>r.trim()).map(r=>`• ${r}`).join('\n');
+    const linkInfo = job.link ? `<div style="font-size:12px;font-family:'Space Mono',monospace;color:var(--accent2);margin-bottom:8px;">🔗 ${escHtml(job.link)}</div>` : '';
+    const ssInfo = job.requireScreenshot ? `<span class="badge" style="background:rgba(255,209,102,.1);color:var(--gold);border:1px solid rgba(255,209,102,.3);margin-bottom:10px;display:inline-block;">📷 Wajib Screenshot</span>` : '';
+    return `
+    <div class="admin-job-card ${stopped?'stopped-job':''}">
+      <div class="admin-job-header">
+        <div>
+          <div class="admin-job-title">${escHtml(job.name)}</div>
+          <div class="admin-job-fee">Rp${job.fee.toLocaleString('id-ID')} / tugas</div>
+        </div>
+        <span class="badge ${stopped?'badge-stop':'badge-open'}">${stopped?'DITUTUP':'OPEN'}</span>
+      </div>
+      ${ssInfo}${linkInfo}
+      <div class="admin-job-rules">${escHtml(rules)}</div>
+      <div class="admin-btn-row">
+        <button class="btn-sm btn-edit" onclick="openEditModal('${job.id}')">✏️ Edit</button>
+        ${stopped
+          ? `<button class="btn-sm btn-start" onclick="toggleJobStatus('${job.id}')">▶️ Buka</button>`
+          : `<button class="btn-sm btn-stop"  onclick="toggleJobStatus('${job.id}')">⏹ Stop</button>`}
+        <button class="btn-sm btn-del" onclick="deleteJob('${job.id}')">🗑 Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addJob() {
+  const name   = document.getElementById('newJobName').value.trim();
+  const fee    = parseInt(document.getElementById('newJobFee').value);
+  const rules  = document.getElementById('newJobRules').value.trim();
+  const link   = document.getElementById('newJobLink').value.trim();
+  const type   = document.getElementById('newJobType').value;
+  const ss     = document.getElementById('newJobScreenshot').checked;
+
+  if (!name)  return showToast('⚠️ Nama job wajib diisi!','error');
+  if (!fee||fee<1) return showToast('⚠️ Fee wajib diisi!','error');
+  if (!rules) return showToast('⚠️ Peraturan job wajib diisi!','error');
+  if (link && !isValidUrl(link)) return showToast('⚠️ Format URL link tidak valid!','error');
+
+  jobsList.push({id:genId(),name,fee,rules,link,type,requireScreenshot:ss,status:'open'});
+  save();
+
+  document.getElementById('newJobName').value='';
+  document.getElementById('newJobFee').value='';
+  document.getElementById('newJobRules').value='';
+  document.getElementById('newJobLink').value='';
+  document.getElementById('newJobScreenshot').checked=false;
+  renderAdminJobs();
+  showToast('✅ Job baru berhasil ditambahkan!','success');
+}
+
+function toggleJobStatus(jobId) {
+  syncData();
+  const job = jobsList.find(j=>j.id===jobId);
+  if (!job) return;
+  job.status = job.status==='open'?'stopped':'open';
+  save();
+  renderAdminJobs();
+  showToast(`Job "${job.name}" ${job.status==='open'?'dibuka':'dihentikan'}.`,'success');
+}
+
+function deleteJob(jobId) {
+  syncData();
+  const job = jobsList.find(j=>j.id===jobId);
+  if (!job) return;
+  if (!confirm(`Hapus job "${job.name}"? Tidak bisa dibatalkan.`)) return;
+  jobsList = jobsList.filter(j=>j.id!==jobId);
+  save();
+  renderAdminJobs();
+  showToast('🗑 Job berhasil dihapus.','success');
+}
+
+function openEditModal(jobId) {
+  syncData();
+  const job = jobsList.find(j=>j.id===jobId);
+  if (!job) return;
+  document.getElementById('editJobId').value = jobId;
+  document.getElementById('editJobName').value = job.name;
+  document.getElementById('editJobFee').value = job.fee;
+  document.getElementById('editJobRules').value = job.rules;
+  document.getElementById('editJobLink').value = job.link||'';
+  document.getElementById('editJobType').value = job.type;
+  document.getElementById('editJobScreenshot').checked = !!job.requireScreenshot;
+  document.getElementById('editJobModal').classList.add('open');
+}
+function closeEditModal() { document.getElementById('editJobModal').classList.remove('open'); }
+
+function saveEditJob() {
+  syncData();
+  const jobId = document.getElementById('editJobId').value;
+  const job   = jobsList.find(j=>j.id===jobId);
+  if (!job) return;
+  const name  = document.getElementById('editJobName').value.trim();
+  const fee   = parseInt(document.getElementById('editJobFee').value);
+  const rules = document.getElementById('editJobRules').value.trim();
+  const link  = document.getElementById('editJobLink').value.trim();
+  const type  = document.getElementById('editJobType').value;
+  const ss    = document.getElementById('editJobScreenshot').checked;
+
+  if (!name||!fee||!rules) return showToast('⚠️ Semua field wajib diisi!','error');
+  if (link && !isValidUrl(link)) return showToast('⚠️ Format URL tidak valid!','error');
+
+  job.name=name; job.fee=fee; job.rules=rules; job.link=link; job.type=type; job.requireScreenshot=ss;
+  save();
+  closeEditModal();
+  renderAdminJobs();
+  showToast('✅ Job berhasil diperbarui!','success');
+}
+
+// ── ADMIN: Task Approval ──
+function renderAdminTasks() {
+  syncData();
+  const container = document.getElementById('adminTaskList');
+  const pending   = allSubmissions.filter(s=>s.status==='pending');
+  const done      = allSubmissions.filter(s=>s.status!=='pending');
+
+  if (!allSubmissions.length) {
+    container.innerHTML=`<div class="empty-state"><div>📭</div><div>Belum ada tugas yang masuk.</div></div>`;
+    return;
+  }
+  let html = '';
+  if (pending.length) {
+    html += `<p class="section-title" style="margin-bottom:12px;">⏳ Menunggu Persetujuan (${pending.length})</p>`;
+    html += pending.map(s=>renderAdminTaskCard(s)).join('');
+  }
+  if (done.length) {
+    html += `<div class="divider"></div><p class="section-title" style="margin-bottom:12px;">✅ Selesai Diproses (${done.length})</p>`;
+    html += done.map(s=>renderAdminTaskCard(s,true)).join('');
+  }
+  container.innerHTML = html;
+}
+
+function renderAdminTaskCard(s, readonly=false) {
+  let badge = '';
+  if (s.status==='approved') badge=`<span class="badge badge-open">✅ DISETUJUI</span>`;
+  else if (s.status==='rejected') badge=`<span class="badge" style="background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.35);">❌ DITOLAK</span>`;
+  else badge=`<span class="badge badge-pending">⏳ PENDING</span>`;
+
+  const ssHtml = s.screenshotData
+    ? `<img class="task-screenshot" src="${s.screenshotData}" alt="Screenshot" onclick="openImgZoom('${s.screenshotData.replace(/'/g,"\\'")}')">` : '';
+
+  let actions = '';
+  if (!readonly) {
+    actions = `<div class="admin-task-actions" style="margin-top:12px;">
+      <button class="btn-approve" onclick="approveTask('${s.id}')">✅ Setujui</button>
+      <button class="btn-reject"  onclick="openFeedbackModal('${s.id}')">❌ Tolak + Feedback</button>
+    </div>`;
+  } else if (s.status==='rejected'&&s.feedback) {
+    actions = `<div style="margin-top:10px;padding:8px 12px;background:rgba(255,107,107,.08);border:1px solid rgba(255,107,107,.2);border-radius:8px;font-size:12px;color:#ffaaaa;font-family:'Space Mono',monospace;">Feedback: ${escHtml(s.feedback)}</div>`;
+  }
+
+  return `
+  <div class="admin-task-card">
+    <div class="admin-task-header">
+      <h4>👤 ${escHtml(s.memberName)} <span style="color:var(--muted);font-weight:400;font-size:13px;">@${s.memberId}</span></h4>
+      ${badge}
+    </div>
+    <div class="admin-task-meta">📋 ${escHtml(s.jobName)} &nbsp;·&nbsp; 📅 ${s.date} &nbsp;·&nbsp; 💰 Rp${s.fee.toLocaleString('id-ID')}</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text);">
+      📨 ${escHtml(s.submission)}
+    </div>
+    ${ssHtml}
+    ${actions}
+  </div>`;
+}
+
+function approveTask(subId) {
+  syncData();
+  const sub = allSubmissions.find(s=>s.id===subId);
+  if (!sub||sub.status!=='pending') return;
+  sub.status = 'approved';
+  if (accounts[sub.memberId]) {
+    accounts[sub.memberId].saldo += sub.fee;
+    if (currentUser&&currentUser.username===sub.memberId) currentUser.saldo = accounts[sub.memberId].saldo;
+  }
+  save();
+  renderAdminTasks();
+  showToast(`✅ Tugas @${sub.memberId} disetujui! Saldo +Rp${sub.fee.toLocaleString('id-ID')}`,'success');
+}
+
+function openFeedbackModal(subId) {
+  document.getElementById('feedbackTaskId').value = subId;
+  document.getElementById('feedbackText').value = '';
+  document.getElementById('feedbackModal').classList.add('open');
+}
+function closeFeedbackModal() { document.getElementById('feedbackModal').classList.remove('open'); }
+
+function confirmReject() {
+  syncData();
+  const subId    = document.getElementById('feedbackTaskId').value;
+  const feedback = document.getElementById('feedbackText').value.trim();
+  if (!feedback) return showToast('⚠️ Feedback wajib diisi!','error');
+  const sub = allSubmissions.find(s=>s.id===subId);
+  if (!sub) return;
+  sub.status   = 'rejected';
+  sub.feedback = feedback;
+  save();
+  closeFeedbackModal();
+  renderAdminTasks();
+  showToast(`❌ Tugas @${sub.memberId} ditolak.`,'error');
+}
+
+// ── ADMIN: Withdraw ──
+function renderAdminWithdraw() {
+  syncData();
+  const container = document.getElementById('adminWithdrawList');
+  const pending   = allWithdraws.filter(w=>w.status==='pending');
+  const done      = allWithdraws.filter(w=>w.status!=='pending');
+
+  if (!allWithdraws.length) {
+    container.innerHTML=`<div class="empty-state"><div>💸</div><div>Belum ada permintaan penarikan.</div></div>`;
+    return;
+  }
+  let html = '';
+  if (pending.length) {
+    html += `<p class="section-title" style="margin-bottom:12px;">⏳ Menunggu (${pending.length})</p>`;
+    html += pending.map(w=>renderWithdrawCard(w)).join('');
+  }
+  if (done.length) {
+    html += `<div class="divider"></div><p class="section-title" style="margin-bottom:12px;">✅ Selesai (${done.length})</p>`;
+    html += done.map(w=>renderWithdrawCard(w,true)).join('');
+  }
+  container.innerHTML = html;
+}
+
+function renderWithdrawCard(w, readonly=false) {
+  let badge = '';
+  if (w.status==='approved') badge=`<span class="badge badge-open">✅ CAIR</span>`;
+  else if (w.status==='rejected') badge=`<span class="badge" style="background:rgba(255,107,107,.15);color:#ff9999;border:1px solid rgba(255,107,107,.35);">❌ DITOLAK</span>`;
+  else badge=`<span class="badge badge-pending">⏳ PROSES</span>`;
+
+  let actions = '';
+  if (!readonly) {
+    actions = `<div class="admin-task-actions" style="margin-top:12px;">
+      <button class="btn-approve" onclick="approveWithdraw('${w.id}')">✅ Cairkan</button>
+      <button class="btn-reject"  onclick="rejectWithdraw('${w.id}')">❌ Tolak</button>
+    </div>`;
+  }
+  return `
+  <div class="admin-task-card">
+    <div class="admin-task-header">
+      <h4>👤 ${escHtml(w.memberName)} <span style="color:var(--muted);font-weight:400;font-size:13px;">@${w.memberId}</span></h4>
+      ${badge}
+    </div>
+    <div class="admin-task-meta">💳 ${w.method} &nbsp;·&nbsp; 📅 ${w.date}</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;font-family:'Space Mono',monospace;font-size:13px;color:var(--text);">
+      🏦 ${escHtml(w.account)} &nbsp;·&nbsp; <span style="color:var(--gold);font-weight:700;">Rp${w.amount.toLocaleString('id-ID')}</span>
+    </div>
+    ${actions}
+  </div>`;
+}
+
+function approveWithdraw(wId) {
+  syncData();
+  const w = allWithdraws.find(x=>x.id===wId);
+  if (!w||w.status!=='pending') return;
+  w.status = 'approved';
+  save();
+  renderAdminWithdraw();
+  showToast(`✅ Withdraw Rp${w.amount.toLocaleString('id-ID')} @${w.memberId} dicairkan!`,'success');
+}
+function rejectWithdraw(wId) {
+  if (!confirm('Tolak penarikan ini? Saldo akan dikembalikan.')) return;
+  syncData();
+  const w = allWithdraws.find(x=>x.id===wId);
+  if (!w||w.status!=='pending') return;
+  w.status = 'rejected';
+  if (accounts[w.memberId]) {
+    accounts[w.memberId].saldo += w.amount;
+    if (currentUser&&currentUser.username===w.memberId) currentUser.saldo = accounts[w.memberId].saldo;
+  }
+  save();
+  renderAdminWithdraw();
+  showToast(`❌ Withdraw ditolak. Saldo dikembalikan.`,'error');
+}
+
+// ── ADMIN: Member Management ──
+function renderAdminMembers() {
+  syncData();
+  const memberList = Object.values(accounts).filter(a=>a.role==='member');
+  const totalAll   = Object.values(accounts).length;
+  const activeCount= memberList.filter(a=>a.status!=='banned').length;
+
+  document.getElementById('statTotalMembers').textContent  = totalAll;
+  document.getElementById('statActiveMembersCount').textContent = activeCount;
+
+  const container = document.getElementById('adminMemberList');
+  if (!memberList.length) {
+    container.innerHTML=`<div class="empty-state"><div>👥</div><div>Belum ada member terdaftar.</div></div>`;
+    return;
+  }
+
+  container.innerHTML = memberList.map(m => {
+    const banned = m.status==='banned';
+    const memberSubs = allSubmissions.filter(s=>s.memberId===m.username).length;
+    const approved   = allSubmissions.filter(s=>s.memberId===m.username&&s.status==='approved').length;
+    return `
+    <div class="member-card ${banned?'banned-card':''}">
+      <div class="member-card-top">
+        <h4>${escHtml(m.name)}</h4>
+        ${banned
+          ? `<span class="badge badge-banned">🚫 BANNED</span>`
+          : `<span class="badge badge-open">✅ AKTIF</span>`}
+      </div>
+      <div class="member-info">
+        👤 @${m.username} &nbsp;·&nbsp; 📅 Bergabung: ${m.joined}<br>
+        💰 Saldo: <span style="color:var(--gold);font-weight:700;">Rp${m.saldo.toLocaleString('id-ID')}</span>
+        &nbsp;·&nbsp; 📋 Job: ${memberSubs} kirim / ${approved} disetujui
+      </div>
+      <div class="member-actions">
+        ${banned
+          ? `<button class="btn-unban" onclick="toggleBanMember('${m.username}')">✅ Aktifkan</button>`
+          : `<button class="btn-ban"   onclick="toggleBanMember('${m.username}')">🚫 Nonaktifkan</button>`}
+        <button class="btn-sm btn-del" onclick="deleteMember('${m.username}')">🗑 Hapus Akun</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleBanMember(username) {
+  syncData();
+  const acc = accounts[username];
+  if (!acc) return;
+  const isBanned = acc.status === 'banned';
+  const action   = isBanned ? 'aktifkan' : 'nonaktifkan';
+  if (!confirm(`${isBanned?'Aktifkan':'Nonaktifkan'} akun @${username}?`)) return;
+  acc.status = isBanned ? 'active' : 'banned';
+  save();
+  renderAdminMembers();
+  showToast(`${isBanned?'✅ Akun diaktifkan':'🚫 Akun dinonaktifkan'}: @${username}`, isBanned?'success':'error');
+}
+
+function deleteMember(username) {
+  syncData();
+  if (!confirm(`Hapus permanen akun @${username}? Data tidak bisa dikembalikan!`)) return;
+  delete accounts[username];
+  save();
+  renderAdminMembers();
+  showToast(`🗑 Akun @${username} dihapus.`,'error');
+}
+
+// ═══════════════════════════════════════════════
+// IMAGE ZOOM
+// ═══════════════════════════════════════════════
+function openImgZoom(src) {
+  document.getElementById('imgZoomSrc').src = src;
+  document.getElementById('imgZoom').classList.add('open');
+}
+function closeImgZoom() {
+  document.getElementById('imgZoom').classList.remove('open');
+  document.getElementById('imgZoomSrc').src = '';
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function isValidUrl(str) {
+  try { new URL(str); return true; } catch(_) { return false; }
+}
+
+// Close modals on backdrop click
+['jobModal','editJobModal','feedbackModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// Auto-sync when tab regains focus (simulates multi-device sync via localStorage)
+window.addEventListener('focus', () => {
+  if (!currentUser) return;
+  syncData();
+  if (currentUser.role==='admin') {
+    renderAdminJobs();
+  } else {
+    renderMemberJobs();
+    updateSaldoDisplay();
+  }
+});
+</script>
+</body>
+</html>
